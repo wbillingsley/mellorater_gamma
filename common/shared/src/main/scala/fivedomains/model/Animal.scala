@@ -50,6 +50,14 @@ extension (s:Sex) {
         case Sex.MaleNeutered => "Male neutered"
         case Sex.FemaleNeutered => "Female neutered"
         case _ => s.toString
+
+    /** Species-appropriate term for the animal's sex. Falls back to prettyString for species without specific terms. */
+    def prettyString(species:Species):String = (species, s) match
+        case (Species.Horse, Sex.Male) => "Colt/stallion"
+        case (Species.Horse, Sex.Female) => "Mare (entire)"
+        case (Species.Horse, Sex.MaleNeutered) => "Gelding"
+        case (Species.Horse, Sex.FemaleNeutered) => "Female (spayed)"
+        case _ => s.prettyString
     
 }
 
