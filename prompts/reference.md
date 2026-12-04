@@ -1,4 +1,3 @@
-================================================================================
 FOUNDATIONAL PAPERS FOR MELLORATER LLM FEEDBACK MODULE
 ================================================================================
 Compiled from three peer-reviewed publications. References, author information,
