@@ -19,7 +19,8 @@ object Animals {
       val stmt = conn.prepareStatement(
         """INSERT INTO animal (id, owner, data, created, lastupdate)
           |VALUES (?, ?, ?, ?, ?)
-          |ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, lastupdate = EXCLUDED.lastupdate""".stripMargin
+          |ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, lastupdate = EXCLUDED.lastupdate
+          |WHERE animal.owner = EXCLUDED.owner""".stripMargin
       )
       val now = System.currentTimeMillis()
       stmt.setObject(1, animal.id)

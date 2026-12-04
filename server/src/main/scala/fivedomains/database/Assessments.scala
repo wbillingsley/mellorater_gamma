@@ -13,20 +13,27 @@ object Assessments {
   private def fromRow(rs: ResultSet): Assessment =
     read[Assessment](rs.getString("data"))
 
-  def insert(owner: UUID, assessment: Assessment): UUID = {
-    val id = UUID.randomUUID()
-    Db.withConnection { conn =>
-      val stmt = conn.prepareStatement(
-        "INSERT INTO assessment (id, animal, owner, data, created) VALUES (?, ?, ?, ?, ?)"
-      )
-      stmt.setObject(1, id)
-      stmt.setObject(2, assessment.animal)
-      stmt.setObject(3, owner)
-      stmt.setObject(4, Db.jsonb(write(assessment)))
-      stmt.setLong(5, System.currentTimeMillis())
-      stmt.executeUpdate()
-    }
-    id
+  /** Idempotent: an assessment is identified by (animal, time), the same pair the client uses,
+    * so re-sending one the server already has (e.g. the client's backfill sync on login) is a
+    * no-op. Also a no-op if the animal isn't the owner's. Returns whether a row was inserted.
+    */
+  def insert(owner: UUID, assessment: Assessment): Boolean = Db.withConnection { conn =>
+    val stmt = conn.prepareStatement(
+      """INSERT INTO assessment (id, animal, owner, data, created)
+        |SELECT ?, ?, ?, ?, ?
+        |WHERE EXISTS (SELECT 1 FROM animal WHERE id = ? AND owner = ?)
+        |  AND NOT EXISTS (SELECT 1 FROM assessment WHERE animal = ? AND (data->>'time')::float8 = ?)""".stripMargin
+    )
+    stmt.setObject(1, UUID.randomUUID())
+    stmt.setObject(2, assessment.animal)
+    stmt.setObject(3, owner)
+    stmt.setObject(4, Db.jsonb(write(assessment)))
+    stmt.setLong(5, System.currentTimeMillis())
+    stmt.setObject(6, assessment.animal)
+    stmt.setObject(7, owner)
+    stmt.setObject(8, assessment.animal)
+    stmt.setDouble(9, assessment.time)
+    stmt.executeUpdate() > 0
   }
 
   /** Scoped to owner so one user can't read another's assessments by guessing an animal id. */

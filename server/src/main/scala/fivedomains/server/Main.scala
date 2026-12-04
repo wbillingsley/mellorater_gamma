@@ -129,7 +129,7 @@ object Main extends cask.MainRoutes {
 
   @cask.postJson("/api/assessments")
   def saveAssessment(assessment: Assessment, request: cask.Request) =
-    authed(request) { user => ok(ujson.Obj("id" -> Assessments.insert(user.id, assessment).toString)) }
+    authed(request) { user => ok(ujson.Obj("inserted" -> Assessments.insert(user.id, assessment))) }
 
   @cask.getJson("/api/assessments")
   def listAssessmentsForAnimal(animal: String, request: cask.Request) =

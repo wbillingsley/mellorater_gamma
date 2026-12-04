@@ -85,10 +85,10 @@ object Ai {
         }
 
     /** Best-effort push of newly (re)generated feedback to the server so it's retrievable from
-      * another device -- failures are swallowed since DataStore already has it cached locally.
+      * another device -- failures are only logged since DataStore already has it cached locally.
       */
     private def syncToServer(feedback: AiFeedback): Unit =
-        Auth.authedRequest(HttpMethod.POST, "/api/ai-feedback", Some(upickle.default.writeJs(feedback)))
+        DataStore.pushAiFeedback(feedback)
 
     private def loadCachedFromServer(animal: AnimalId): Future[Either[String, Seq[AiFeedback]]] =
         Auth.authedRequest(HttpMethod.GET, s"/api/ai-feedback?animal=$animal", None).map {

@@ -18,6 +18,9 @@ import typings.std.stdStrings.a
 import fivedomains.model.Confidence
 import java.util.UUID
 import com.wbillingsley.veautiful.logging.Logger
+import org.scalajs.dom.HttpMethod
+import scala.concurrent.Future
+import scala.concurrent.ExecutionContext.Implicits.global
 
 
 // Animal, Confidence, Answer and Assessment now derive ReadWriter directly in the common module,
@@ -67,6 +70,7 @@ object DataStore {
     def addAnimal(a:Animal):Animal =
         animalMap(a.id) = a
         localStorage.setItem("animalMap", write(animalMap))
+        if !a.testData then pushAnimal(a)
         a
 
     def nextAnimalId = UUID.randomUUID()
@@ -90,15 +94,18 @@ object DataStore {
         
 
     /** Saves a new assessment to memory and JSON */
-    def addAssessment(a:Assessment):Unit = 
+    def addAssessment(a:Assessment):Unit =
         _assessments.append(a)
         localStorage.setItem("assessments", write(assessments))
+        // Re-push the animal first, in case it never made it to the server (the assessment
+        // table has a foreign key to it)
+        for animal <- animalMap.get(a.animal) if !animal.testData do
+            pushAnimal(animal).foreach(_ => pushAssessment(a))
 
-    def addAssessment(animal:AnimalId, situation:Situation, time:Double, answers:Seq[(AnswerValue, Confidence, Option[String])]):Unit = 
-        _assessments.append(Assessment(animal=animal, situation=situation, time=time, 
+    def addAssessment(animal:AnimalId, situation:Situation, time:Double, answers:Seq[(AnswerValue, Confidence, Option[String])]):Unit =
+        addAssessment(Assessment(animal=animal, situation=situation, time=time,
           (for ((ans, conf, note), i) <- answers.zipWithIndex yield i -> Answer(i, ans, conf, note)).toMap
         ))
-        localStorage.setItem("assessments", write(assessments))
 
     def assessments = _assessments.toSeq
 
@@ -126,6 +133,34 @@ object DataStore {
     def saveAiFeedback(f:AiFeedback):Unit =
         _aiFeedback((f.animal, f.assessmentTime)) = f
         localStorage.setItem("aiFeedback", write(_aiFeedback.values.toSeq))
+
+    // Server sync. localStorage is still the source of truth for the UI; animals, assessments and
+    // AI feedback are pushed to the server as they're saved, and syncAll() (on login) backfills
+    // anything saved before sync existed or while offline. The server treats every push as
+    // idempotent, so re-sending is harmless. Demo (testData) animals stay local.
+
+    /** Best-effort POST; failures are logged rather than thrown, since localStorage still has the data. */
+    private def push(path:String, key:String, value:ujson.Value):Future[Unit] =
+        Auth.authedRequest(HttpMethod.POST, path, Some(ujson.Obj(key -> value)))
+            .map { case Left(msg) => console.warn(s"Sync to $path failed: $msg"); case Right(_) => () }
+            .recover { case e => console.warn(s"Sync to $path failed", e) }
+
+    private def pushAnimal(a:Animal) = push("/api/animals", "animal", writeJs(a))
+
+    private def pushAssessment(a:Assessment) = push("/api/assessments", "assessment", writeJs(a))
+
+    def pushAiFeedback(f:AiFeedback) = push("/api/ai-feedback", "feedback", writeJs(f))
+
+    /** Pushes every real animal, then (once they exist server-side) their assessments and AI feedback. */
+    def syncAll():Future[Unit] =
+        def isReal(id:AnimalId) = animalMap.get(id).exists(!_.testData)
+        for
+            _ <- Future.sequence(animalMap.values.filter(!_.testData).toSeq.map(pushAnimal))
+            _ <- Future.sequence(
+                _assessments.toSeq.filter(a => isReal(a.animal)).map(pushAssessment) ++
+                _aiFeedback.values.toSeq.filter(f => isReal(f.animal)).map(pushAiFeedback)
+            )
+        yield ()
 
     def animals = animalMap.values.toSeq.sortBy(_.id)
 

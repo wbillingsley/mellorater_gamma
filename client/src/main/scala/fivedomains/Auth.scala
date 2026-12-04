@@ -62,6 +62,8 @@ object Auth {
     def confirmSession(token: String, user: MellUser): Unit =
         localStorage.setItem(tokenKey, token)
         state.value = AuthState.LoggedIn(user)
+        // Backfill anything in localStorage the server doesn't have yet
+        DataStore.syncAll()
 
     def logOut(): Unit =
         localStorage.removeItem(tokenKey)

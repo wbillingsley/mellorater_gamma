@@ -20,7 +20,8 @@ object AiFeedbacks {
       val stmt = conn.prepareStatement(
         """INSERT INTO aifeedback (animal, assessmenttime, owner, data, created)
           |VALUES (?, ?, ?, ?, ?)
-          |ON CONFLICT (animal, assessmenttime) DO UPDATE SET data = EXCLUDED.data""".stripMargin
+          |ON CONFLICT (animal, assessmenttime) DO UPDATE SET data = EXCLUDED.data
+          |WHERE aifeedback.owner = EXCLUDED.owner""".stripMargin
       )
       stmt.setObject(1, feedback.animal)
       stmt.setDouble(2, feedback.assessmentTime)
