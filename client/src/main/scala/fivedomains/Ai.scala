@@ -36,12 +36,6 @@ object Ai {
         Router.update()
     }
 
-    private def payload(animal: Animal, assessment: Assessment): ujson.Value =
-        ujson.Obj(
-            "animal" -> upickle.default.writeJs(animal),
-            "assessment" -> upickle.default.writeJs(assessment)
-        )
-
     /** Calls the currently-selected backend to (re)generate feedback for this assessment, then
       * caches the result in DataStore and pushes it to the server. Always makes a fresh call --
       * check DataStore.aiFeedbackFor first if a cached result would do.
@@ -61,7 +55,7 @@ object Ai {
         }
 
     private def viaServer(animal: Animal, assessment: Assessment): Future[Either[String, (String, Map[String, String])]] =
-        Auth.authedRequest(HttpMethod.POST, "/api/ai/assessment-feedback", Some(payload(animal, assessment))).map {
+        Auth.authedRequest(HttpMethod.POST, "/api/ai/assessment-feedback", Some(ujson.Obj("animal" -> writeJs(animal), "assessment" -> writeJs(assessment)))).map {
             case Right(body) =>
                 val json = ujson.read(body)
                 Right((json.obj("overall").str, json.obj("domains").obj.map((k, v) => k -> v.str).toMap))
@@ -73,7 +67,7 @@ object Ai {
             case Left(msg) => Future.successful(Left(msg))
             case Right(body) =>
                 val systemPrompt = ujson.read(body).obj("systemPrompt").str
-                Puter.chat(systemPrompt, ujson.write(payload(animal, assessment))).map { reply =>
+                Puter.chat(systemPrompt, ujson.write(AiFeedback.promptPayload(animal, assessment))).map { reply =>
                     try
                         val json = ujson.read(reply)
                         Right((json.obj("overall").str, json.obj("domains").obj.map((k, v) => k -> v.str).toMap))

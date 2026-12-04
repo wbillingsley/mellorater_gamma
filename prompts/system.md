@@ -27,11 +27,7 @@ Guardians' notes often mix what they saw the horse do with what they concluded i
 
 CONFIDENCE LEVELS — HOW TO READ AND USE THEM
 
-The guardian records their confidence behind each rating on a scale of 1–10. Translate this internally as follows, and never mention the numerical score in your response:
-
-    1–4: low confidence
-    5–6: medium confidence
-    7–10: high confidence
+The guardian records their confidence behind each rating. This is given to you as each answer's assessorConfidence: low, medium or high.
 
 CONFIDENCE, NOTES, AND EVIDENCE HIERARCHY
 

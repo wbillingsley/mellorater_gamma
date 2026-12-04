@@ -1,6 +1,6 @@
 package fivedomains.server
 
-import fivedomains.model.{Animal, Assessment, Domain}
+import fivedomains.model.{AiFeedback, Animal, Assessment, Domain}
 
 /** Calls Anthropic's Messages API to generate structured feedback for an assessment -- the
   * preferred AI backend when Main.claudeApiKey is set (see Secrets.scala), with Groq.scala as the
@@ -50,10 +50,7 @@ object Claude {
       throw new IllegalStateException("Claude API key not configured -- set ANTHROPIC_API_KEY or .env/claude-apikey.txt")
     )
 
-    val payload = ujson.Obj(
-      "animal" -> upickle.default.writeJs(animal),
-      "assessment" -> upickle.default.writeJs(assessment)
-    )
+    val payload = AiFeedback.promptPayload(animal, assessment)
 
     val body = ujson.Obj(
       "model" -> model,

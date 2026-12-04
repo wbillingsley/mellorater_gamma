@@ -1,6 +1,6 @@
 package fivedomains.server
 
-import fivedomains.model.{Animal, Assessment}
+import fivedomains.model.{AiFeedback, Animal, Assessment}
 
 /** Calls Groq's OpenAI-compatible chat completions endpoint to generate structured feedback for
   * an assessment. Requires Main.groqApiKey to be set (see Secrets.scala).
@@ -22,10 +22,7 @@ object Groq {
       throw new IllegalStateException("Groq API key not configured -- set GROQ_API_KEY or .env/apikey.txt")
     )
 
-    val payload = ujson.Obj(
-      "animal" -> upickle.default.writeJs(animal),
-      "assessment" -> upickle.default.writeJs(assessment)
-    )
+    val payload = AiFeedback.promptPayload(animal, assessment)
 
     val body = ujson.Obj(
       "model" -> model,
