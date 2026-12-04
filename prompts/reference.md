@@ -174,7 +174,7 @@ Domain 4c — Interactions with Humans:
 - They are calm in the presence of most people
 
 When a user records a high level of confidence and a low welfare outcome, the summary
-card will prompt them into action. A low level of confidence combined with a low welfare
+report will prompt them into action. A low level of confidence combined with a low welfare
 outcome will encourage the user to find more evidence or seek expert advice.
 
 
