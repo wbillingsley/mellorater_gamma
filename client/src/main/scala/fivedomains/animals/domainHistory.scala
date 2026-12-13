@@ -74,6 +74,15 @@ def wellbeingSummary(animal:Animal, history:Seq[Assessment]):Seq[String] =
 
     opener ++ pattern :+ "Scroll down to request more specific, AI-based feedback on this survey."
 
+/** A temporary, simpler stand-in for `wellbeingSummary`: just how many surveys there are and a
+  * pointer to the AI feedback further down the page.
+  */
+def simpleSummary(animal:Animal, history:Seq[Assessment]):Seq[String] =
+    val recorded =
+        if history.size == 1 then s"Only one survey has been recorded for ${animal.name} so far."
+        else s"${history.size} surveys have been recorded for ${animal.name} so far."
+    Seq(s"$recorded Scroll down for feedback, it's AI-generated and organised by the Five Domains Model, and a starting point for reflection about ${animal.name}.")
+
 
 enum HistorySort:
     case DomainOrder, Latest, Change, Notes
@@ -202,6 +211,6 @@ def assessmentHistory(animal:Animal, allSurveys:Seq[Assessment], selected:Option
     for assess <- selected yield
         val history = allSurveys.sortBy(_.time).filter(_.time <= assess.time)
         <.div(^.cls := nakedParaMargins,
-            for p <- wellbeingSummary(animal, history) yield <.p(p),
+            for p <- simpleSummary(animal, history) yield <.p(p), // temporarily replaces wellbeingSummary
             DomainHistoryTable(animal, history)
         )

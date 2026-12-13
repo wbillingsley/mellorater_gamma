@@ -131,6 +131,7 @@ case class RecoveryPhrase() extends DHtmlComponent {
                 """|Your recovery phrase is the only way to link a new device to your account. If you've lost it, or never
                    |saved it, you can get a new one here -- but doing so invalidates your old recovery phrase (any device
                    |you're already using stays logged in).
+                   |This is not the code to paste into surveys -- for that, use your survey code above.
                    |""".stripMargin
             ),
 
@@ -245,6 +246,9 @@ def settingsPage =
 
         <.div(^.style := "margin: 1em;",
 
+
+        <.h2("Survey code"),
+        SurveyCodeWidget(),
 
         <.h2("Account"),
         RecoveryPhrase(),
