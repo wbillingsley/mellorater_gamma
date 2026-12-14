@@ -295,6 +295,7 @@ def frontHeader =
                 |position: absolute; height: 100%; width: 100%; top: 0;
                 |background-image: url("images/logo full.png");
                 |background-position: center;
+                |background-repeat: no-repeat;
                 |background-blend-mode: soft-light;
                 |background-size: contain;
                 |""".stripMargin,

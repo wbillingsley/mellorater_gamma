@@ -191,6 +191,8 @@ case class AssessmentForm(animal:Animal) extends DHtmlComponent {
     def submit():Unit = 
         DataStore.addAssessment(Assessment(animal.id, situation.value, new scalajs.js.Date().valueOf, answers.value))
         Router.routeTo(AppRoute.Animal(animal.id))
+        // Submit is at the bottom of a long page; start the results at the top, not scrolled down.
+        org.scalajs.dom.window.scrollTo(0, 0)
 
     def render = 
       <.div(
@@ -328,6 +330,8 @@ case class PagedAssessmentForm(animal:Animal) extends DHtmlComponent {
     def submit():Unit = 
         DataStore.addAssessment(assessment.value)
         Router.routeTo(AppRoute.Animal(animal.id))
+        // Submit is at the bottom of a long page; start the results at the top, not scrolled down.
+        org.scalajs.dom.window.scrollTo(0, 0)
 
 
     def situationPage = 

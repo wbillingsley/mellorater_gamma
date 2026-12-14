@@ -93,8 +93,8 @@ class AnimalForm() extends DHtmlComponent {
                     },
                     for s <- AssessmentFrequency.values yield 
                         <.option(
-                            ^.prop.value := s.ordinal, s.toString,
-                            if s == animal.value.sex then ^.prop.selected := "selected" else None
+                            ^.prop.value := s.ordinal, s.prettyString,
+                            if s == animal.value.assessmentFrequency then ^.prop.selected := "selected" else None
                         )
                 )
             ),

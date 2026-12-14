@@ -11,7 +11,18 @@ object AnimalList extends DHtmlComponent {
         case LeastRecentlyUpdated
         case Alphabetical
 
-    val listMode = stateVariable(OrderBy.LeastRecentlyUpdated)
+    private val listModeKey = "animalListOrder"
+
+    /** How the front page orders the animals. Chosen in Settings (see AnimalOrderToggle) and
+      * remembered in localStorage. */
+    val listMode: PushVariable[OrderBy] = PushVariable(
+        Option(org.scalajs.dom.window.localStorage.getItem(listModeKey))
+            .flatMap(s => scala.util.Try(OrderBy.valueOf(s)).toOption)
+            .getOrElse(OrderBy.LeastRecentlyUpdated)
+    ) { v =>
+        org.scalajs.dom.window.localStorage.setItem(listModeKey, v.toString)
+        Router.update()
+    }
 
     def sortedAnimals = listMode.value match {
         case OrderBy.Alphabetical => 
@@ -21,28 +32,8 @@ object AnimalList extends DHtmlComponent {
 
     }
 
-    def switcher = <.div(        
-
-        ^.cls := Styling(
-            "text-align: center; margin: 1.5em;"
-        ).modifiedBy().register().className,
-
-
-        listMode.value match {
-            case OrderBy.Alphabetical => 
-                Seq(
-                    <.button(^.cls := (button, "active"), ^.attr("disabled") := "disabled", "Alphabetical"),
-                    <.button(^.cls := (button, "enabled"), "Assessment due", ^.onClick --> listMode.receive(OrderBy.LeastRecentlyUpdated)),
-                    <.a(^.href := Router.path(AppRoute.Settings), <.span(^.cls := "material-symbols-outlined", "settings"   , ^.style := "float: right; right: 20px;"))
-                )
-            case OrderBy.LeastRecentlyUpdated => 
-                Seq(
-                    <.button(^.cls := (button, "enabled"), "Alphabetical", ^.onClick --> listMode.receive(OrderBy.Alphabetical)),
-                    <.button(^.cls := (button, "active"), ^.attr("disabled") := "disabled", "Assessment due"),
-                    <.a(^.href := Router.path(AppRoute.Settings), <.span(^.cls := "material-symbols-outlined", "settings", ^.style := "float: right; right: 20px;"))
-                )
-        }
-        
+    def settingsLink = <.div(^.style := "text-align: right; margin: 0.5em 0;",
+        <.a(^.href := Router.path(AppRoute.Settings), <.span(^.cls := "material-symbols-outlined", "settings"))
     )
 
     def render = 
@@ -54,7 +45,7 @@ object AnimalList extends DHtmlComponent {
             SurveyCodeBanner(),
 
             Seq(
-                switcher,
+                settingsLink,
                 (if hasReal then 
                     <.div(
                         for a <- sortedAnimals.filter(!_.testData) yield animals.summaryCard(a)

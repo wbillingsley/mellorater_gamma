@@ -101,12 +101,15 @@ case class AiFeedbackPanel(animal:Animal, assess:Assessment) extends DHtmlCompon
                         ),
 
                     errorBlock,
-                    <.p(
-                        <.button(^.cls := (fivedomains.button, noticeButton), ^.prop.disabled := busy.value,
-                            if busy.value then "Regenerating..." else "Regenerate AI feedback",
-                            ^.onClick --> generate()
-                        )
-                    )
+                    // TEMPORARY: while the external survey is running, show the survey code here
+                    // instead of the "Regenerate AI feedback" button. See SurveyCode.
+                    SurveyCodeBanner(),
+                    // <.p(
+                    //     <.button(^.cls := (fivedomains.button, noticeButton), ^.prop.disabled := busy.value,
+                    //         if busy.value then "Regenerating..." else "Regenerate AI feedback",
+                    //         ^.onClick --> generate()
+                    //     )
+                    // )
                 )
             case None =>
                 <.div(^.cls := (notice),

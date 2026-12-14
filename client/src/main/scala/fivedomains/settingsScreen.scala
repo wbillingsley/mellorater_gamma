@@ -190,6 +190,30 @@ case class AiBackendToggle() extends DHtmlComponent {
 }
 
 
+/** Chooses how the front page orders the animal list. See AnimalList.listMode. */
+case class AnimalOrderToggle() extends DHtmlComponent {
+    import AnimalList.OrderBy
+
+    override def render = {
+        import html.{<, ^}
+        def option(mode:OrderBy, label:String, style:String = "") =
+            <.label(^.style := style,
+                <.input(^.attr("type") := "radio", ^.attr("name") := "animalOrder",
+                    ^.prop.checked := (AnimalList.listMode.value == mode),
+                    ^.onChange --> { AnimalList.listMode.value = mode }
+                ),
+                " " + label
+            )
+        <.div(
+            <.p("Choose how the animals on the front page are ordered."),
+            option(OrderBy.LeastRecentlyUpdated, "Assessment due"),
+            option(OrderBy.Alphabetical, "Alphabetical", "margin-left: 1.5em;")
+        )
+    }
+
+}
+
+
 /** A widget for adding or removing demo animals */
 case class DemoData() extends DHtmlComponent {
 
@@ -249,6 +273,9 @@ def settingsPage =
 
         <.h2("Survey code"),
         SurveyCodeWidget(),
+
+        <.h2("Animal list"),
+        AnimalOrderToggle(),
 
         <.h2("Account"),
         RecoveryPhrase(),

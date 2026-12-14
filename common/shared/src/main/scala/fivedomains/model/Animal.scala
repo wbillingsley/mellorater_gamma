@@ -42,8 +42,17 @@ enum AssessmentFrequency derives ReadWriter:
     case Daily
     case Weekly
     case Monthly
+    case ThreeMonthly
+    case SixMonthly
     case Yearly
     // case Other(s:String)
+
+extension (f:AssessmentFrequency) {
+    def prettyString = f match
+        case AssessmentFrequency.ThreeMonthly => "Three monthly"
+        case AssessmentFrequency.SixMonthly => "Six monthly"
+        case _ => f.toString
+}
 
 extension (s:Sex) {
     def prettyString = s match
