@@ -321,7 +321,7 @@ Animal-based indicators:
 - Signs of stiffness (e.g. muscle tremors or cramp from tying up). Reluctance to move.
 - Arousal level: with horses, sometimes it is difficult to tell if horses are resting or apathetic and shut down, or if they are excited or frightened. Professional behaviourists and veterinarians could teach the signs.
 - Higher than notmal heart rate in a situation that should not normally elicit a high heart rate.
-- Signs the horse may be developing a stereotypy indicated by repeated signs of frustration and persistent behaviours. Once established, stereotypies might help horses cope rather than be signs of distress. 
+- Signs the horse may be developing a stereotypy indicated by repeated signs of frustration and persistent behaviours. Once established, stereotypies might help horses cope rather than be signs of current distress, however, an important consideration is the wear and tear of and time spent performing repetitive behaviours, rather than healthier behaviours. 
 
 
 ================================================================================
