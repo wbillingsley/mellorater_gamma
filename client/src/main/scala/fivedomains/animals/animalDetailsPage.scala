@@ -113,7 +113,7 @@ case class AiFeedbackPanel(animal:Animal, assess:Assessment) extends DHtmlCompon
                 )
             case None =>
                 <.div(^.cls := (notice),
-                    <.p(s"Get AI-generated feedback on this assessment, written up under each welfare domain, using $backendLabel. (Change the AI backend in Settings.)"),
+                    <.p(s"Get AI-generated feedback on this assessment, written up under each welfare domain, using $backendLabel."),
                     errorBlock,
                     <.p(
                         <.button(^.cls := (fivedomains.button, primary), ^.prop.disabled := busy.value,

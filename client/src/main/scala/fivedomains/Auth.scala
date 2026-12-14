@@ -106,7 +106,8 @@ object Auth {
       * the phrase leaking.
       */
     def regenerateRecoveryPhrase(): Future[Either[String, String]] =
-        authedRequest(HttpMethod.POST, "/api/recovery-phrase", None).map(_.map(body => ujson.read(body).obj("recoveryPhrase").str))
+        // Empty object body, not None: the route is @cask.postJson, which 400s on an empty body
+        authedRequest(HttpMethod.POST, "/api/recovery-phrase", Some(ujson.Obj())).map(_.map(body => ujson.read(body).obj("recoveryPhrase").str))
 
     /** Makes an authenticated API call using the stored device token, for other client modules
       * (e.g. Ai.scala) that need to hit an authed route. Returns the raw response body on 200,
