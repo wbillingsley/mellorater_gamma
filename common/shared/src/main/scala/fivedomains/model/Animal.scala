@@ -56,7 +56,7 @@ extension (s:Sex) {
         case (Species.Horse, Sex.Male) => "Colt/stallion"
         case (Species.Horse, Sex.Female) => "Mare (entire)"
         case (Species.Horse, Sex.MaleNeutered) => "Gelding"
-        case (Species.Horse, Sex.FemaleNeutered) => "Female (spayed)"
+        case (Species.Horse, Sex.FemaleNeutered) => "Mare (spayed)"
         case _ => s.prettyString
     
 }
